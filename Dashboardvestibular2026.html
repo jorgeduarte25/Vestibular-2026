@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard de Matrículas - 2026.1</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.1.0"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #f0f4f5;
+      margin: 0;
+      color: #013f54;
+    }
+
+    header {
+      background-color: #013f54;
+      padding: 30px 0 20px 0;
+      text-align: center;
+      position: relative;
+    }
+
+    header img {
+      position: absolute;
+      top: 20px;
+      left: 40px;
+      height: 60px;
+      background: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    header h1 {
+      color: white;
+      font-size: 28px;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .grafico-container {
+      position: relative;
+      height: 500px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: 100% !important;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+      font-weight: 600;
+      color: #234048;
+    }
+
+    .detalhes {
+      margin-top: 40px;
+    }
+
+    .curso {
+      margin-bottom: 25px;
+      padding: 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+
+    .curso-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 16px;
+    }
+
+    .progress-bar {
+      background-color: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 20px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #18aba1, #006f76);
+      text-align: right;
+      padding-right: 8px;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 10px 0 0 10px;
+      transition: width 0.6s ease;
+    }
+
+    .info-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: #234048;
+    }
+
+    .info-item {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .info-item span {
+      font-weight: 600;
+      color: #006f76;
+    }
+  </style>
+
+<body>
+  <header>
+    <img src="https://ensino.hospitaloswaldocruz.org.br/wp-content/themes/fecs_283/images/logo-ensino.jpg" alt="Logo Ensino">
+    <h1>Dashboard de Matrículas 2026.1</h1>
+  </header>
+
+  <div class="container">
+    <h2>Detalhamento por curso</h2>
+    <div class="grafico-container">
+      <canvas id="graficoMatriculas"></canvas>
+    </div>
+
+    <div class="detalhes">
+      <h2>Detalhes por curso</h2>
+      <div id="detalhesCursos"></div>
+    </div>
+  </div>
+
+  <script>
+    const cursos = [
+      "Técnico em Enfermagem",
+      "Graduação em Enfermagem",
+      "Gestão Hospitalar (Semipresencial)",
+      "PG- Enfermagem em Terapia Intensiva",
+      "PG- Multiprofissional em Cuidados Paliativos",
+      "PG- Enfermagem em IRAS",
+      "PG- Enfermagem em Urgência e Emergência",
+      "PG- Multiprofissional em Gerontologia",
+      "PG- Enfermagem em Oncologia",
+      "PG- Multiprofissional em ATS",
+      "PG- Multiprofissional em Tomografia",
+      "PG- Multiprofissional em Docência",
+      "PG- Fisioterapia em Terapia Intensiva",
+      "PG- Multiprofissional em Saúde Integrativa"
+    ];
+
+    // Dados reorganizados
+    const matriculados   = [18, 2, 2,  4, 3,  0,  2, 7, 4, 3, 5, 1, 0, 0];
+    const preMatricula   = [10, 0, 2,  4, 3,  2, 11, 0, 1, 2, 0, 2, 1, 0];
+    const inscritos      = [55, 5, 16, 16,28,17, 51, 6,20,23,21,30, 5, 1];
+
+    // metas específicas
+    const metas = cursos.map((curso) => {
+      if (curso.includes("Técnico em Enfermagem")) return 40;
+      if (curso.includes("Graduação em Enfermagem")) return 10;
+      if (curso.includes("IRAS")) return 4;
+      return 21;
+    });
+
+    const ctx = document.getElementById('graficoMatriculas').getContext('2d');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: cursos,
+        datasets: [
+          {
+            label: 'Matriculados',
+            data: matriculados,
+            backgroundColor: '#32CD32',
+            borderRadius: 6
+          },
+          {
+            label: 'Pré-matrícula',
+            data: preMatricula,
+            backgroundColor: '#ffd54f',
+            borderRadius: 6
+          },
+          {
+            label: 'Inscritos',
+            data: inscritos,
+            backgroundColor: '#00afb4',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              font: {
+                family: 'Montserrat',
+                size: 14
+              }
+            }
+          },
+          title: {
+            display: true,
+            text: 'Panorama - 09/01/2026',
+            font: {
+              family: 'Montserrat',
+              size: 20,
+              weight: '600'
+            }
+          },
+          datalabels: {
+            color: '#013f54',
+            font: { weight: 'bold', size: 10 },
+            anchor: 'end',
+            align: 'end',
+            formatter: Math.round
+          },
+          annotation: {
+            annotations: {
+              metaLine: {
+                type: 'line',
+                yMin: 20,
+                yMax: 20,
+                borderColor: '#ff7043',
+                borderWidth: 2,
+                label: { 
+                  enabled: true, 
+                  content: 'Meta Padrão: 20',
+                  backgroundColor: '#ff7043',
+                  color: '#fff'
+                }
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 5 },
+            grid: { color: '#e0e0e0' }
+          }
+        }
+      },
+      plugins: [ChartDataLabels]
+    });
+
+    // Quadro de detalhes
+    const detalhesDiv = document.getElementById("detalhesCursos");
+    let html = "";
+    cursos.forEach((curso, i) => {
+      const meta = metas[i];
+      let perc = Math.round((matriculados[i] / meta) * 100);
+      if (matriculados[i] > 0 && perc < 2) perc = 2;
+      if (perc > 100) perc = 100;
+      html += `
+        <div class="curso">
+          <div class="curso-title">${curso} (${matriculados[i]}/${meta})</div>
+          <div class="progress-bar">
+            <div class="progress" style="width: ${perc}%;">${perc}%</div>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">Pré-matrícula: <span>${preMatricula[i]}</span></div>
+            <div class="info-item">Inscritos: <span>${inscritos[i]}</span></div>
+          </div>
+        </div>
+      `;
+    });
+    detalhesDiv.innerHTML = html;
+  </script>
+</body>
+</html>
